@@ -75,21 +75,12 @@ export function countrySeoTitle(country: CountryTimePage, date = new Date()) {
   return `Time in ${country.name} Now: ${details.offsetLabel} and Local Time`;
 }
 
-export function countrySeoDescription(country: CountryTimePage, date = new Date()) {
-  const facts = currentZoneFacts(country, date);
-  const offsets = [...new Set(facts.map(({ details }) => details.offsetLabel))]
-    .sort((a, b) => facts.find(({ details }) => details.offsetLabel === a)!.details.offsetMinutes - facts.find(({ details }) => details.offsetLabel === b)!.details.offsetMinutes);
-  const zonesWithChanges = facts.filter(({ details }) => details.nextTransition).length;
-  const clockCopy = zonesWithChanges
-    ? `${zonesWithChanges} ${zonesWithChanges === 1 ? "zone has" : "zones have"} a scheduled clock change.`
-    : "No seasonal clock change is currently scheduled.";
-
+export function countrySeoDescription(country: CountryTimePage) {
   if (country.zones.length === 1) {
     const scope = country.countryCode === "FR" ? "mainland France" : country.name;
-    return `Current time in ${scope}: ${country.zones[0].timeZone} uses ${offsets[0]}. ${clockCopy}`;
+    return `Check the time in ${scope} (${country.zones[0].timeZone}), including its UTC offset and any scheduled clock changes.`;
   }
-  const offsetCopy = offsets.length === 1 ? offsets[0] : `${offsets[0]} to ${offsets.at(-1)}`;
-  return `${country.name} spans ${country.zones.length} IANA zones, currently ${offsetCopy}. ${clockCopy}`;
+  return `${country.name} spans ${country.zones.length} IANA zones. Compare regional clocks, UTC offsets and upcoming clock changes.`;
 }
 
 export function citiesForCountryZone(countryCode: string, timeZone: string) {

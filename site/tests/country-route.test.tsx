@@ -51,9 +51,25 @@ describe("country time route", () => {
     const brazil = await generateMetadata({ params: Promise.resolve({ country: "brazil" }) });
     const bangladesh = await generateMetadata({ params: Promise.resolve({ country: "bangladesh" }) });
 
-    expect(bangladesh.description).toMatch(/Bangladesh.*Asia\/Dhaka.*UTC\+06:00/i);
+    expect(bangladesh.description).toMatch(/Bangladesh.*Asia\/Dhaka.*UTC offset/i);
     expect(brazil.description).not.toBe(bangladesh.description);
     expect(`${brazil.description} ${bangladesh.description}`).not.toMatch(/in effect|not in effect|\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December)/i);
+  });
+
+  it.each(["chile", "france", "united-kingdom", "united-states"])("keeps %s metadata evergreen in January and July", async (country) => {
+    const { generateMetadata } = await import("@/app/time-in/[country]/page");
+    vi.useFakeTimers();
+    try {
+      const params = Promise.resolve({ country });
+      vi.setSystemTime(new Date("2027-01-15T12:00:00Z"));
+      const january = await generateMetadata({ params });
+      vi.setSystemTime(new Date("2027-07-15T12:00:00Z"));
+      const july = await generateMetadata({ params });
+      expect(january.description).toBe(july.description);
+      expect(july.description).not.toMatch(/UTC[+−-]\d|currently|in effect/i);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("builds metadata from each country's zone facts", async () => {
@@ -64,7 +80,7 @@ describe("country time route", () => {
     expect(russia.title).toEqual({ absolute: expect.stringContaining("27 Time Zones") });
     expect(russia.description).toMatch(/27 IANA (?:time )?zones/i);
     expect(russia.description?.match(/27 IANA/gi)).toHaveLength(1);
-    expect(russia.description).toMatch(/UTC[+-]\d{2}:\d{2}/);
+    expect(russia.description).toContain("UTC offsets");
     expect(nigeria.title).toEqual({ absolute: expect.stringMatching(/UTC\+01:00/) });
     expect(nigeria.description).toContain("Africa/Lagos");
   });

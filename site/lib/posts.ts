@@ -90,8 +90,8 @@ export function selectLatestGuides(posts: Post[], now = new Date()) {
 export async function listPublishedPosts(): Promise<Post[]> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return SAMPLE_POSTS.filter((post) => isPublicPost(post));
   try {
-    const { createClient } = await import("@/lib/supabase/server");
-    const supabase = await createClient();
+    const { createPublicClient } = await import("@/lib/supabase/server");
+    const supabase = createPublicClient();
     const { data, error } = await supabase.from("posts").select("*").eq("status", "published").lte("published_at", new Date().toISOString()).order("published_at", { ascending: false });
     if (error) throw error;
     return (data ?? []) as Post[];

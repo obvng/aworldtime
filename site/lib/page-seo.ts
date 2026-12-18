@@ -1,4 +1,4 @@
-import { createClient, hasSupabaseConfig } from "@/lib/supabase/server";
+import { createPublicClient, hasSupabaseConfig } from "@/lib/supabase/server";
 import { MAIN_PAGE_SEO } from "@/lib/main-page-seo";
 import { z } from "zod";
 
@@ -52,7 +52,7 @@ export async function persistPageSeo(client: SeoClient, input: z.input<typeof pa
 export async function getPageSeo(path: string): Promise<PageSeo | null> {
   if (!hasSupabaseConfig()) return null;
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase.from("page_seo").select("path,seo_title,meta_description,country_text,updated_at").eq("path", path).maybeSingle();
     if (error) throw error;
     return data as PageSeo | null;
@@ -64,7 +64,7 @@ export async function getPageSeo(path: string): Promise<PageSeo | null> {
 export async function listPageSeo(): Promise<PageSeo[]> {
   if (!hasSupabaseConfig()) return [];
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase.from("page_seo").select("path,seo_title,meta_description,country_text,updated_at");
     if (error) throw error;
     return (data ?? []) as PageSeo[];
